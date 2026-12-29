@@ -1,27 +1,32 @@
-import { MouseEvent, useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { fetchTaskList, deleteTask } from '../../store/reducers/taskSlice';
-import IconUp from '../Icons/IconUp';
-import IconDown from '../Icons/IconDown';
-import { ASCENDING, DESCENDING, DEFAULT } from '../../constant';
-import {  useNavigate } from 'react-router-dom';
-import ConfirmDialog from '../ConfirmDialog/ConfirmDialog';
+import { MouseEvent, useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchTaskList, deleteTask } from "../../store/reducers/taskSlice";
+import IconUp from "../Icons/IconUp";
+import IconDown from "../Icons/IconDown";
+import { ASCENDING, DESCENDING, DEFAULT } from "../../constant";
+import { useNavigate } from "react-router-dom";
+import ConfirmDialog from "../ConfirmDialog/ConfirmDialog";
 
 const DashBoard = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch<any>();
   const { tasksList, status, error } = useSelector((state: any) => state.tasks);
-  const [confirmDialog, setConfirmDialog] = useState({open:false,id:"",user:"",todo:""});
+  const [confirmDialog, setConfirmDialog] = useState({
+    open: false,
+    id: "",
+    user: "",
+    todo: "",
+  });
   const [task, setTask] = useState(tasksList);
   useEffect(() => {
     setTask(tasksList);
   }, [tasksList]);
 
   const sort = (property: string, order?: string) => {
-    if(order===DEFAULT){
-      setTask(tasksList)
+    if (order === DEFAULT) {
+      setTask(tasksList);
       return 0;
-    }else{
+    } else {
       const arrayForSort = [...task];
       arrayForSort.sort((a: any, b: any) => {
         const itemA = a[property]?.toUpperCase();
@@ -39,56 +44,57 @@ const DashBoard = () => {
         }
         return 0;
       });
-      setTask(arrayForSort);  
+      setTask(arrayForSort);
     }
   };
 
   useEffect(() => {
-    if (status === 'idle') {
+    if (status === "idle") {
       dispatch(fetchTaskList());
     }
   }, [dispatch, status]);
 
-
-  const editTask=(id:string,e:MouseEvent<HTMLButtonElement>)=>{
+  const editTask = (id: string, e: MouseEvent<HTMLElement>) => {
     e.stopPropagation();
-    navigate(`/edit/${id}`)
-  }
-  const deleteWork=(id:string,user:string,todo:string,e:MouseEvent<HTMLButtonElement>)=>{
-    e.stopPropagation()
+    navigate(`/edit/${id}`);
+  };
+  const deleteWork = (
+    id: string,
+    user: string,
+    todo: string,
+    e: MouseEvent<HTMLElement>,
+  ) => {
+    e.stopPropagation();
     setConfirmDialog({
-      open:true,
-      id:id,
-      user:user,
-      todo:todo
-    })
-  }
+      open: true,
+      id: id,
+      user: user,
+      todo: todo,
+    });
+  };
 
-  const isConfirmed=(confirmed:boolean)=>{
+  const isConfirmed = (confirmed: boolean) => {
     setConfirmDialog({ ...confirmDialog, open: false });
-    if(confirmed){
-      dispatch(deleteTask(confirmDialog.id))
+    if (confirmed) {
+      dispatch(deleteTask(confirmDialog.id));
     }
-  }
+  };
 
+  const goToDetail = (id: string) => {
+    navigate(`/detail/${id}`);
+  };
 
-  const goToDetail=(id:string)=>{
-    navigate(`/detail/${id}`)
-  }
-  
-
-  if (status === 'loading') {
+  if (status === "loading") {
     return <p>Loading...</p>;
   }
 
-  if (status === 'failed') {
+  if (status === "failed") {
     return <p>Error: {error}</p>;
   }
 
   return (
     <>
-      
-      <h1 className='heading1'>Task List</h1>
+      <h1 className="heading1">Task List</h1>
 
       <table className="table table-bordered">
         <thead>
@@ -97,43 +103,99 @@ const DashBoard = () => {
             <th scope="col" className="flex align-middle justify-center">
               Title
               <span className="ml-1">
-                  <IconUp width="14" height="14" className="cursor-pointer"  onClick={() => sort('todo', ASCENDING)}/>
-                  <IconDown width="14" height="14" className="cursor-pointer" onClick={() => sort('todo', DESCENDING)}  />
-                </span>
-              <button onClick={() => sort('todo', DEFAULT)} className="ml-2 p-1 text-[10px] bg-gray-700">Default Sort</button>
+                <IconUp
+                  width="14"
+                  height="14"
+                  className="cursor-pointer"
+                  onClick={() => sort("todo", ASCENDING)}
+                />
+                <IconDown
+                  width="14"
+                  height="14"
+                  className="cursor-pointer"
+                  onClick={() => sort("todo", DESCENDING)}
+                />
+              </span>
+              <button
+                onClick={() => sort("todo", DEFAULT)}
+                className="ml-2 p-1 text-[10px] bg-gray-700"
+              >
+                Default
+              </button>
             </th>
             <th scope="col">
-              <div
-                className="flex align-middle justify-center"
-                
-              >
-                Assigned To 
-                         
+              <div className="flex align-middle justify-center">
+                Assigned To
                 <span className="ml-1">
-                  <IconUp width="14" height="14" className="cursor-pointer"  onClick={() => sort('user', ASCENDING)}/>
-                  <IconDown width="14" height="14" className="cursor-pointer" onClick={() => sort('user', DESCENDING)}  />
+                  <IconUp
+                    width="14"
+                    height="14"
+                    className="cursor-pointer"
+                    onClick={() => sort("user", ASCENDING)}
+                  />
+                  <IconDown
+                    width="14"
+                    height="14"
+                    className="cursor-pointer"
+                    onClick={() => sort("user", DESCENDING)}
+                  />
                 </span>
-                <button onClick={() => sort('user', DEFAULT)} className="ml-2 p-1 text-[10px] bg-gray-700">Default Sort</button>
+                <button
+                  onClick={() => sort("user", DEFAULT)}
+                  className="ml-2 p-1 text-[10px] bg-gray-700"
+                >
+                  Default
+                </button>
               </div>
             </th>
             <th scope="col">
               <div className="flex align-middle justify-center">
                 Status
                 <span className="ml-1">
-                  <IconUp width="14" height="14" className="cursor-pointer"  onClick={() => sort('status', ASCENDING)}/>
-                  <IconDown width="14" height="14" className="cursor-pointer" onClick={() => sort('status', DESCENDING)}  />
+                  <IconUp
+                    width="14"
+                    height="14"
+                    className="cursor-pointer"
+                    onClick={() => sort("status", ASCENDING)}
+                  />
+                  <IconDown
+                    width="14"
+                    height="14"
+                    className="cursor-pointer"
+                    onClick={() => sort("status", DESCENDING)}
+                  />
                 </span>
-                <button onClick={() => sort('status', DEFAULT)} className="ml-2 p-1 text-[10px] bg-gray-700">Default Sort</button>
+                <button
+                  onClick={() => sort("status", DEFAULT)}
+                  className="ml-2 p-1 text-[10px] bg-gray-700"
+                >
+                  Default
+                </button>
               </div>
             </th>
             <th scope="col">
               <div className="flex align-middle justify-center">
                 Priority
                 <span className="ml-1">
-                  <IconUp width="14" height="14" className="cursor-pointer"  onClick={() => sort('priority', ASCENDING)}/>
-                  <IconDown width="14" height="14" className="cursor-pointer" onClick={() => sort('priority', DESCENDING)}  />
+                  <IconUp
+                    width="14"
+                    height="14"
+                    className="cursor-pointer"
+                    onClick={() => sort("priority", ASCENDING)}
+                  />
+                  <IconDown
+                    width="14"
+                    height="14"
+                    className="cursor-pointer"
+                    onClick={() => sort("priority", DESCENDING)}
+                  />
                 </span>
-                <button onClick={() => sort('priority', DEFAULT)} className="ml-2 p-1 text-[10px] bg-gray-700">Default Sort</button>
+                <button
+                  onClick={() => sort("priority", DEFAULT)}
+                  className="ml-2 p-1 text-[10px] bg-gray-700"
+                >
+                  Default
+                </button>
               </div>
             </th>
             <th scope="col">Start Date</th>
@@ -143,27 +205,36 @@ const DashBoard = () => {
         </thead>
         <tbody>
           {task.map((task: any) => (
-            <tr key={task.id} onClick={()=>goToDetail(task.id)}>
-              <td className='text-red-800 font-bold'>{task.id}</td>
+            <tr key={task.id} onClick={() => goToDetail(task.id)}>
+              <td className="text-red-800 font-bold">{task.id}</td>
               <td>{task.todo}</td>
-              <td className='text-red-800 font-bold'>{task.email}</td>
+              <td className="text-red-800 font-bold">{task.email}</td>
               <td>{task.status}</td>
               <td>{task.priority}</td>
               <td>{task.startDate}</td>
               <td>{task.endDate}</td>
               <td>
-                <button className="me-2" onClick={(e)=>editTask(task.id,e)}>Edit</button>
-                <button  onClick={(e)=>deleteWork(task.id,task.user,task.todo,e)}>Delete</button>
+                <i
+                  className="bi bi-pencil-fill cursor-pointer"
+                  onClick={(e) => editTask(task.id, e)}
+                ></i>
+                <i
+                  className="bi bi-trash3-fill ms-2 cursor-pointer"
+                  onClick={(e) => deleteWork(task.id, task.user, task.todo, e)}
+                ></i>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-      {
-      
-        confirmDialog.open && <ConfirmDialog id={confirmDialog.id} user={confirmDialog.user} todo={confirmDialog.todo} onClick={isConfirmed} />
-      }
- 
+      {confirmDialog.open && (
+        <ConfirmDialog
+          id={confirmDialog.id}
+          user={confirmDialog.user}
+          todo={confirmDialog.todo}
+          onClick={isConfirmed}
+        />
+      )}
     </>
   );
 };
